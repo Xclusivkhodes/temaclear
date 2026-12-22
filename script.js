@@ -146,12 +146,22 @@ class TemaClearPage {
     const bar = document.getElementById("preset-bar");
     if (!bar) return;
     bar.innerHTML = "";
+    this.activePresetId = this.activePresetId || PRESET_SCENARIOS[0]?.id || null;
     for (const preset of PRESET_SCENARIOS) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "preset-btn";
+      const isActive = preset.id === this.activePresetId;
+      btn.className = "preset-btn" + (isActive ? " is-active" : "");
+      btn.dataset.presetId = preset.id;
+      btn.setAttribute("aria-pressed", String(isActive));
       btn.textContent = preset.label;
       btn.addEventListener("click", () => {
+        this.activePresetId = preset.id;
+        bar.querySelectorAll(".preset-btn").forEach((el) => {
+          const active = el.dataset.presetId === preset.id;
+          el.classList.toggle("is-active", active);
+          el.setAttribute("aria-pressed", String(active));
+        });
         this.state.shipment = {
           goodsDescription: preset.goodsDescription,
           hsCode: preset.hsCode,
@@ -346,7 +356,17 @@ class TemaClearPage {
     const p = this.state.peerDemurrage;
     if (!p) {
       box.innerHTML =
-        '<p class="muted">Not queried yet. Ask the agent to check <strong>Tema Port demurrage</strong> to trigger a §3.2 federated peer call to <code>ghana_freight_peer</code> (with your explicit consent).</p>';
+        '<div class="peer-empty">' +
+        '<p>No port schedule loaded yet. Query the connected Ghana freight desk to see GPHA free days and daily rent — your TIN and invoice values stay private.</p>' +
+        '<button type="button" class="btn btn-ghost" data-trigger-peer-demurrage>Check port demurrage</button>' +
+        '</div>';
+      const triggerBtn = box.querySelector("[data-trigger-peer-demurrage]");
+      if (triggerBtn) {
+        triggerBtn.addEventListener("click", () => {
+          const quickBtn = document.querySelector('button[data-quick-prompt*="peer freight desk"]');
+          if (quickBtn) quickBtn.click();
+        });
+      }
       return;
     }
     box.innerHTML =
@@ -425,7 +445,37 @@ export const App = {
   page: new TemaClearPage()
 };
 
-const initPage = () => App.page.init();
+function initThemeToggle() {
+  const buttons = document.querySelectorAll("[data-theme-choice]");
+  if (!buttons.length) return;
+  const applyTheme = (choice) => {
+    const mode = choice === "light" || choice === "dark" ? choice : "system";
+    if (mode === "system") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", mode);
+    }
+    try {
+      localStorage.setItem("temaclear-theme", mode);
+    } catch {}
+    buttons.forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.themeChoice === mode));
+    });
+  };
+  let saved = "system";
+  try {
+    saved = localStorage.getItem("temaclear-theme") || "system";
+  } catch {}
+  applyTheme(saved);
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice));
+  });
+}
+
+const initPage = () => {
+  initThemeToggle();
+  App.page.init();
+};
 if (document.readyState === "loading") {
   window.addEventListener("DOMContentLoaded", initPage);
 } else {
