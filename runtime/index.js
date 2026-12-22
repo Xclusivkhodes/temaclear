@@ -71,7 +71,8 @@ class TemaClearRuntime {
         onTrace: (entry) => this.appendTrace(entry)
       });
 
-      const actionsMod = await import(this.manifest.actions.module);
+      const actionsUrl = new URL(this.manifest.actions.module, window.location.href).href;
+      const actionsMod = await import(actionsUrl);
       actionsMod.registerActions(this.registry);
 
       const commonOpts = {
@@ -372,8 +373,13 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-window.addEventListener("DOMContentLoaded", () => {
+const bootRuntime = () => {
   const rt = new TemaClearRuntime();
   window.__temaclearRuntime = rt;
   rt.boot();
-});
+};
+if (document.readyState === "loading") {
+  window.addEventListener("DOMContentLoaded", bootRuntime);
+} else {
+  bootRuntime();
+}

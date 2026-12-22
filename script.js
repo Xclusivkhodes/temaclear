@@ -425,6 +425,9 @@ export const App = {
   page: new TemaClearPage()
 };
 
-window.addEventListener("DOMContentLoaded", () => {
-  App.page.init();
-});
+const initPage = () => App.page.init();
+if (document.readyState === "loading") {
+  window.addEventListener("DOMContentLoaded", initPage);
+} else {
+  initPage();
+}
