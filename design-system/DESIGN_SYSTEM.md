@@ -1,27 +1,20 @@
 # TemaClear Design System
 
-TemaClear's visual system is modeled on a **maritime customs manifest and trade ledger** — calm, crisp, utilitarian, and legible under pressure at Tema Port, Takoradi Port, and Kotoka International Airport.
+TemaClear is designed as an **editorial maritime customs declaration and trade ledger** — calm, hairline-structured, and free of admin-form box clutter or internal agent-network jargon.
 
 ## 1. Visual Identity
 
-- **Brand Mark**: Interlocking customs-clearance geometry (minimal inline SVG used in the header and favicon), avoiding generic letter-in-a-box monograms.
+- **Brand Mark**: Minimal inline SVG customs-clearance stamp geometry (used in the header and favicon).
 - **Neutral Surfaces Only**:
-  - **Light mode**: Pure white canvas (`#ffffff`), subtle neutral surface (`#f8f8f7`), hairline dividers (`#dfdfd9`), primary ink (`#111110`).
-  - **Dark mode**: Neutral near-black canvas (`#0c0c0b`), elevated neutral surface (`#131312`), hairline dividers (`#2a2a27`), primary ink (`#f4f4f1`).
-  - Mode follows system `prefers-color-scheme` by default, with an explicit **Light / Dark / System** segmented toggle persisted in `localStorage`.
-- **Accent**: **Harbor Teal** (`#0f6b64` in light mode, `#26b5a6` in dark mode), used strictly for primary focus, active scenarios, and the headline payable amount.
-- **Typography**:
-  - UI & headings: **Plus Jakarta Sans**
-  - Currency figures, HS codes, rates, and checksums: **JetBrains Mono** with `tabular-nums`.
+  - **Light mode**: Pure white canvas (`#ffffff`), subtle neutral hover surface (`#f8f8f7`), hairline dividers (`#ebebea` / `#dfdfd9`), ink (`#111110`).
+  - **Dark mode**: Neutral near-black canvas (`#0c0c0b`), subtle hover surface (`#131312`), hairline dividers (`#1f1f1d` / `#2a2a27`), ink (`#f4f4f1`).
+  - Follows system `prefers-color-scheme` by default with a quiet **Light / Dark / System** underline switcher persisted in `localStorage`.
+- **Accent**: **Harbor Teal** (`#0f6b64` light / `#26b5a6` dark), reserved for active tab indicators, focus underlines, and primary accents.
+- **Typography**: **Plus Jakarta Sans** for UI and editorial headings; **JetBrains Mono** (`tabular-nums`) for GHS/USD amounts, HS headings, and statutory rates.
 
-## 2. Files
+## 2. Structural Patterns
 
-- `design-system/tokens.css` — color, typography, spacing, border, radius, and theme tokens.
-- `design-system/components.css` — reusable component styles (top bar, theme switcher, scenario bar, editorial summary strip, custom inputs/selects, ledger table, permit rows, demurrage grid, assistant panel, disclosures, modal).
-- `styles.css` — imports tokens and components, and defines page layout and responsive breakpoints (`1080px` tablet, `720px` mobile).
-
-## 3. Human-First Hierarchy
-
-- Human customs tasks (payable summary, shipment inputs, cascading ICUMS levy breakdown, regulatory permit risks, and port demurrage) lead the workspace.
-- Machine-readable Open Agentic Web metadata (`agent-manifest.json`, `temaclear.network.json`, `links.json`, `peer-network.json`) remains linked in `<head>` and accessible in the footer rather than crowding the top header.
-- Technical assistant controls (BYOK model settings and grounded tool traces) sit in clean hairline disclosures below the conversation stream.
+- **Editorial Underline Tabs**: Sample shipments sit as borderless text tabs flush on a hairline rule (no pill buttons).
+- **Single-Figure Clearance Statement**: Total ICUMS Payable leads as one clear figure with CIF, effective rate, and landed cost on a quiet inline metadata line (no KPI tile grid).
+- **Cargo Manifest Property Sheet**: Hairline key-value rows with borderless inline-editable inputs and selects (no stacked-label boxed admin form).
+- **Human-First Assistant Rail**: Open right rail separated by a vertical hairline, leading with plain-language customs checks and conversation. Machine-readable network artifacts live in `<head>` and the footer, and technical inspection details stay tucked inside a collapsed disclosure.

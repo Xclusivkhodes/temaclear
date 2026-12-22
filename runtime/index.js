@@ -91,17 +91,16 @@ class TemaClearRuntime {
       this.renderTopology();
       this.bindUi();
 
+      const agentCount = this.network.tools.filter((t) => t.instructions).length;
+      const peerCount = Object.keys(this.links?.networks || {}).length;
       if (statusEl) {
-        statusEl.textContent =
-          "Runtime ready · Loaded " +
-          this.network.tools.filter((t) => t.instructions).length +
-          " agents + 1 peer network from temaclear.network.json (Zero-Key Mode active).";
+        statusEl.dataset.agentCount = String(agentCount);
+        statusEl.dataset.peerCount = String(peerCount);
+        statusEl.textContent = "Ready — runs locally in your browser.";
       }
       this.appendMessage(
         "assistant",
-        "TemaClear Agent Network loaded (" +
-          this.network.tools.filter((t) => t.instructions).map((t) => t.name).join(" -> ") +
-          "). Running in Zero-Key Browser Mode — pick a scenario or type a shipment below, or open AI model settings to plug in your own Otari / OpenAI key."
+        "Describe your shipment or choose a check above to estimate ICUMS duties, review required permits, or check GPHA port demurrage."
       );
     } catch (err) {
       if (statusEl) {
@@ -267,7 +266,7 @@ class TemaClearRuntime {
     if (!log) return;
     const item = document.createElement("div");
     item.className = "chat-msg chat-msg-" + role;
-    const label = role === "user" ? "Importer" : "TemaClear Network";
+    const label = role === "user" ? "You" : "TemaClear";
     item.innerHTML =
       '<div class="chat-role">' +
       escapeHtml(label) +

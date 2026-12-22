@@ -38,7 +38,7 @@
       <div class="topbar-inner">
         <div class="brand-group">
           <div class="brand-mark" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect x="1.5" y="1.5" width="25" height="25" rx="5.5" stroke="currentColor" stroke-width="1.75" />
               <path d="M6.5 9.5H21.5M6.5 18.5H21.5M10 18.5L18 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
             </svg>
@@ -60,100 +60,132 @@
       </div>
     </header>
 
-    <section class="scenario-strip" aria-labelledby="presets-heading">
+    <nav class="scenario-strip" aria-labelledby="presets-heading">
       <div class="scenario-strip-inner">
-        <span id="presets-heading" class="scenario-label">Sample shipments</span>
+        <span id="presets-heading" class="scenario-label">Scenarios</span>
         <div id="preset-bar" class="preset-bar"></div>
       </div>
-    </section>
+    </nav>
 
     <main class="layout">
-      <!-- LEFT: CUSTOMS PRE-CLEARANCE WORKSHEET -->
+      <!-- LEFT: CUSTOMS DECLARATION & LEDGER -->
       <div class="workspace-col">
-        <!-- HEADLINE PAYABLE SUMMARY + LEDGER -->
-        <section class="sheet-section" aria-labelledby="ledger-heading">
-          <div class="summary-strip" aria-label="Estimated clearance totals">
-            <div class="summary-primary">
-              <span class="summary-label">Total ICUMS Payable</span>
-              <strong id="kpi-payable" class="summary-figure-primary mono">—</strong>
-            </div>
-            <div>
-              <span class="summary-label">Customs CIF Value</span>
-              <strong id="kpi-cif" class="summary-figure mono">—</strong>
-            </div>
-            <div>
-              <span class="summary-label">Effective Tax Rate</span>
-              <strong id="kpi-effective" class="summary-figure mono">—</strong>
-            </div>
-            <div>
-              <span class="summary-label">Est. Landed Cost</span>
-              <strong id="kpi-landed" class="summary-figure mono">—</strong>
-            </div>
+        <!-- SINGLE CLEAR FIGURE STATEMENT (NO KPI TILES) -->
+        <section class="clearance-statement" aria-label="Estimated ICUMS total">
+          <div class="statement-eyebrow">Estimated ICUMS Payable</div>
+          <strong id="kpi-payable" class="statement-amount mono">—</strong>
+          <div class="statement-meta">
+            <span>CIF <strong id="kpi-cif" class="mono">—</strong></span>
+            <span>Effective rate <strong id="kpi-effective" class="mono">—</strong></span>
+            <span>Est. landed <strong id="kpi-landed" class="mono">—</strong></span>
           </div>
+        </section>
 
+        <!-- CARGO MANIFEST PROPERTY SHEET (HAIRLINE ROWS, NOT BOXED ADMIN FORM) -->
+        <section class="sheet-section" aria-labelledby="shipment-heading">
           <div class="section-head">
-            <h2 id="shipment-heading">Shipment Details</h2>
-            <span class="section-note">Edit any field to recalculate duties and permits</span>
+            <h2 id="shipment-heading">Shipment Manifest</h2>
+            <span class="section-note">Click any line to edit</span>
           </div>
 
-          <form id="shipment-form" class="form-grid">
-            <label class="span-2">
-              <span class="field-label">Goods description</span>
-              <input id="field-goods" type="text" maxlength="160" required />
-            </label>
-            <label class="span-2">
-              <span class="field-label">ECOWAS CET HS heading</span>
-              <select id="field-hs"></select>
-            </label>
-            <label>
-              <span class="field-label">Port of entry</span>
-              <select id="field-port">
-                <option value="TEMA">Tema Port (MPS / GPHA)</option>
-                <option value="TAKORADI">Takoradi Port (GPHA)</option>
-                <option value="KIA">Kotoka Int. Airport (KIA)</option>
-              </select>
-            </label>
-            <label>
-              <span class="field-label">Container / cargo mode</span>
-              <select id="field-container">
-                <option value="40ft">40ft Container</option>
-                <option value="20ft">20ft Container</option>
-                <option value="LCL">LCL Consolidated</option>
-                <option value="AIR">Air Cargo</option>
-              </select>
-            </label>
-            <label>
-              <span class="field-label">FOB value (USD)</span>
-              <input id="field-fob" type="number" min="1" step="1" required />
-            </label>
-            <label>
-              <span class="field-label">Freight (USD)</span>
-              <input id="field-freight" type="number" min="0" step="1" />
-            </label>
-            <label>
-              <span class="field-label">Insurance (USD)</span>
-              <input id="field-insurance" type="number" min="0" step="1" />
-            </label>
-            <label>
-              <span class="field-label">BoG rate (GHS / USD)</span>
-              <input id="field-rate" type="number" min="1" step="0.05" />
-            </label>
-            <label>
-              <span class="field-label">Vehicle year <span class="field-hint">If importing a car</span></span>
-              <input id="field-vehicle-year" type="number" min="1990" max="2026" placeholder="e.g. 2013" />
-            </label>
-            <label>
-              <span class="field-label">Importer TIN <span class="field-hint">Stays in browser</span></span>
-              <input id="field-tin" type="text" placeholder="P00XXXXXXXX" />
-            </label>
-            <div class="span-2 form-actions">
+          <form id="shipment-form" class="manifest-form">
+            <div class="manifest-list">
+              <label class="manifest-row">
+                <span class="manifest-key">Goods</span>
+                <span class="manifest-val">
+                  <input id="field-goods" type="text" maxlength="160" required />
+                </span>
+              </label>
+
+              <label class="manifest-row">
+                <span class="manifest-key">HS heading</span>
+                <span class="manifest-val">
+                  <select id="field-hs"></select>
+                </span>
+              </label>
+
+              <div class="manifest-pair">
+                <label class="manifest-row">
+                  <span class="manifest-key">Port of entry</span>
+                  <span class="manifest-val">
+                    <select id="field-port">
+                      <option value="TEMA">Tema Port (MPS / GPHA)</option>
+                      <option value="TAKORADI">Takoradi Port (GPHA)</option>
+                      <option value="KIA">Kotoka Int. Airport (KIA)</option>
+                    </select>
+                  </span>
+                </label>
+                <label class="manifest-row">
+                  <span class="manifest-key">Cargo mode</span>
+                  <span class="manifest-val">
+                    <select id="field-container">
+                      <option value="40ft">40ft Container</option>
+                      <option value="20ft">20ft Container</option>
+                      <option value="LCL">LCL Consolidated</option>
+                      <option value="AIR">Air Cargo</option>
+                    </select>
+                  </span>
+                </label>
+              </div>
+
+              <div class="manifest-pair">
+                <label class="manifest-row">
+                  <span class="manifest-key">FOB value</span>
+                  <span class="manifest-val">
+                    <input id="field-fob" type="number" min="1" step="1" required />
+                    <span class="manifest-unit">USD</span>
+                  </span>
+                </label>
+                <label class="manifest-row">
+                  <span class="manifest-key">Freight</span>
+                  <span class="manifest-val">
+                    <input id="field-freight" type="number" min="0" step="1" />
+                    <span class="manifest-unit">USD</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="manifest-pair">
+                <label class="manifest-row">
+                  <span class="manifest-key">Insurance</span>
+                  <span class="manifest-val">
+                    <input id="field-insurance" type="number" min="0" step="1" />
+                    <span class="manifest-unit">USD</span>
+                  </span>
+                </label>
+                <label class="manifest-row">
+                  <span class="manifest-key">BoG FX rate</span>
+                  <span class="manifest-val">
+                    <input id="field-rate" type="number" min="1" step="0.05" />
+                    <span class="manifest-unit">GHS</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="manifest-pair">
+                <label class="manifest-row">
+                  <span class="manifest-key">Vehicle year</span>
+                  <span class="manifest-val">
+                    <input id="field-vehicle-year" type="number" min="1990" max="2026" placeholder="Optional (cars)" />
+                  </span>
+                </label>
+                <label class="manifest-row">
+                  <span class="manifest-key">Importer TIN</span>
+                  <span class="manifest-val">
+                    <input id="field-tin" type="text" placeholder="P00XXXXXXXX · local only" />
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="manifest-footer">
               <span class="privacy-note">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M4.5 7V5a3.5 3.5 0 1 1 7 0v2M3.5 7h9a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                TIN and invoice values never leave your browser
+                TIN and invoice values stay in your browser
               </span>
-              <button type="submit" class="btn btn-primary">Recalculate Ledger</button>
+              <button type="submit" class="btn btn-primary">Recalculate</button>
             </div>
           </form>
         </section>
@@ -210,46 +242,44 @@
         </section>
       </div>
 
-      <!-- RIGHT: CUSTOMS ASSISTANT -->
+      <!-- RIGHT: HUMAN-FIRST CUSTOMS ASSISTANT -->
       <aside class="agent-col" aria-labelledby="assistant-heading">
         <section class="assistant-panel">
           <div class="assistant-head">
             <h2 id="assistant-heading">Customs Assistant</h2>
-            <span id="runtime-mode-badge" class="mode-badge">Zero-Key Browser Mode</span>
+            <p id="assistant-status" class="status-line" role="status">
+              Loading clearance desk…
+            </p>
           </div>
 
-          <p id="assistant-status" class="status-line" role="status">
-            Loading customs specialists…
-          </p>
-
-          <div class="quick-prompts" aria-label="Suggested checks">
+          <div class="quick-prompts" aria-label="Common clearance checks">
             <button
               type="button"
               class="chip-btn"
               data-quick-prompt="Audit a 2013 used Toyota Corolla ($6,500 FOB) shipping to Tema Port — check over-aged vehicle penalty and EPA permits."
             >
-              2013 Corolla penalty audit
+              Audit a 2013 Toyota Corolla penalty
             </button>
             <button
               type="button"
               class="chip-btn"
               data-quick-prompt="Check FDA and GSA permits and ICUMS duties for $9,200 of cosmetics arriving LCL at Tema Port."
             >
-              Cosmetics FDA hold check
+              Check cosmetics FDA detention hold
             </button>
             <button
               type="button"
               class="chip-btn"
               data-quick-prompt="Ask the peer freight desk for Tema Port demurrage free days and daily rent for a 40ft container."
             >
-              Check Tema demurrage
+              Check Tema Port demurrage &amp; free days
             </button>
             <button
               type="button"
               class="chip-btn chip-accent"
               data-quick-prompt="Lock my current ICUMS Pre-Clearance Dossier for clearing agent handoff."
             >
-              Lock dossier for handoff
+              Lock pre-clearance dossier for handoff
             </button>
           </div>
 
@@ -260,23 +290,19 @@
               id="ns-input"
               data-agent-check="input"
               rows="2"
-              placeholder="Ask about duties, permits, or demurrage — e.g. '$14,000 solar panels 40ft to Tema'…"
+              placeholder="Ask about duties, permits, or port demurrage…"
             ></textarea>
             <button id="ns-send" type="button" class="btn btn-primary" data-agent-check="send">
               Send
             </button>
           </div>
 
-          <div class="specialist-meta">
-            <div id="agent-live-step" class="live-step">Idle · Ready for shipment inquiry</div>
-            <div id="agent-topology" class="topology-strip" aria-label="Active customs specialists"></div>
-          </div>
-
           <details class="disclosure byok-panel">
-            <summary>Model settings (Optional BYOK)</summary>
+            <summary>Model settings</summary>
             <div class="byok-body">
+              <div class="mode-badge" id="runtime-mode-badge">Local browser mode</div>
               <p class="muted small">
-                Runs locally with zero API keys by default. Add your own key below to route through Otari, OpenAI, OpenRouter, Groq, or local Ollama — your key goes only to your chosen provider.
+                Runs locally with no API key by default. Optionally connect your own Otari, OpenAI, OpenRouter, Groq, or local Ollama key — sent only to your chosen provider.
               </p>
               <label>
                 <span class="field-label">Provider</span>
@@ -289,7 +315,7 @@
                 </select>
               </label>
               <label>
-                <span class="field-label">API key <span class="field-hint">Browser memory only</span></span>
+                <span class="field-label">API key (browser memory only)</span>
                 <input
                   id="ns-key"
                   type="password"
@@ -310,15 +336,19 @@
                 <button id="ns-apply" type="button" class="btn btn-primary" data-agent-check="key-save">
                   Save &amp; Start BYOK
                 </button>
-                <button id="ns-clear-key" type="button" class="btn btn-ghost">Use Zero-Key Mode</button>
+                <button id="ns-clear-key" type="button" class="btn btn-ghost">Use Local Mode</button>
               </div>
               <p id="ns-settings-status" class="muted small"></p>
             </div>
           </details>
 
           <details class="disclosure trace-panel">
-            <summary><span>Tool activity (<span id="trace-count">0</span> calls)</span></summary>
-            <ul id="trace-list" class="trace-list"></ul>
+            <summary><span>Inspection &amp; activity (<span id="trace-count">0</span>)</span></summary>
+            <div class="tech-body">
+              <div id="agent-live-step" class="live-step">Idle</div>
+              <div id="agent-topology" class="topology-strip" aria-label="Loaded specialists"></div>
+              <ul id="trace-list" class="trace-list"></ul>
+            </div>
           </details>
         </section>
       </aside>

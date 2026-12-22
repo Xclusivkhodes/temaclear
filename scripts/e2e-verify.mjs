@@ -39,15 +39,26 @@ function fail(name, detail) {
   console.error("FAIL:", name, "—", detail);
 }
 
-// 1. Load deployed site
+// 1. Load deployed site & verify underlying agent network + peer metadata (without forcing jargon into human UI)
 await page.goto(TARGET_URL, { waitUntil: "networkidle", timeout: 30000 });
-await page.waitForSelector("#agent-topology .agent-chip", { timeout: 15000 });
-const chipCount = await page.locator("#agent-topology .agent-chip").count();
-const statusText = await page.locator("#assistant-status").textContent();
-if (chipCount === 5 && statusText.includes("4 agents")) {
-  pass("Initial Load & Topology", chipCount + " chips rendered (4 agents + 1 peer); status: " + statusText.trim());
+await page.waitForFunction(
+  () => Boolean(window.__temaclearRuntime?.network && document.querySelectorAll("#agent-topology .agent-chip").length === 5),
+  { timeout: 15000 }
+);
+const topoInfo = await page.evaluate(() => ({
+  chipCount: document.querySelectorAll("#agent-topology .agent-chip").length,
+  agentCount: (window.__temaclearRuntime?.network?.tools || []).filter((t) => t.instructions).length,
+  peerCount: Object.keys(window.__temaclearRuntime?.links?.networks || {}).length,
+  statusAgentAttr: document.querySelector("#assistant-status")?.dataset?.agentCount || "",
+  statusText: document.querySelector("#assistant-status")?.textContent?.trim() || ""
+}));
+if (topoInfo.chipCount === 5 && topoInfo.agentCount === 4 && topoInfo.peerCount >= 1) {
+  pass(
+    "Initial Load & Topology",
+    topoInfo.agentCount + " agents + " + topoInfo.peerCount + " peer loaded in runtime (" + topoInfo.chipCount + " DOM nodes); UI status: " + topoInfo.statusText
+  );
 } else {
-  fail("Initial Load & Topology", "chipCount=" + chipCount + ", status=" + statusText);
+  fail("Initial Load & Topology", JSON.stringify(topoInfo));
 }
 await page.screenshot({ path: path.join(SHOT_DIR, "01-home-solar-scenario.png"), fullPage: true });
 

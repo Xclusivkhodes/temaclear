@@ -200,6 +200,12 @@ class TemaClearPage {
         this.readFormIntoState();
         this.recomputeAll();
       });
+      form.addEventListener("change", (e) => {
+        if (e.target && e.target.id !== "field-tin") {
+          this.readFormIntoState();
+          this.recomputeAll();
+        }
+      });
     }
 
     const tinInput = document.getElementById("field-tin");
