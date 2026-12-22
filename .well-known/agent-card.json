@@ -1,0 +1,18 @@
+{
+  "name": "TemaClear — Ghana Port & Customs Pre-Clearance Desk",
+  "description": "Browser-native multi-agent Ghana ICUMS customs pre-clearance desk for Tema & Takoradi Port SME importers: classifies ECOWAS CET HS codes, calculates cascading Ghana statutory levies, audits FDA/GSA/EPA permits, queries a peer port demurrage network with user consent, and locks an ICUMS pre-clearance dossier.",
+  "url": "https://xclusivkhodes.github.io/temaclear/",
+  "version": "1.0.0",
+  "protocols": [
+    "open-agentic-web/mvp-0.3",
+    "a2a/0.2"
+  ],
+  "manifest": "https://xclusivkhodes.github.io/temaclear/agent-manifest.json",
+  "network": "https://xclusivkhodes.github.io/temaclear/temaclear.network.json",
+  "capabilities": {
+    "streaming": false,
+    "browserExecution": true,
+    "zeroKeyDeterministicMode": true,
+    "byokLlmMode": true
+  }
+}

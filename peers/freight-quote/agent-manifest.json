@@ -1,0 +1,37 @@
+{
+  "brand": "Ghana Port Freight & Demurrage Peer Desk",
+  "networks": [
+    {
+      "name": "ghana_freight_peer",
+      "front_man": "demurrage_advisor",
+      "hocon": "./ghana_freight_peer.network.json",
+      "description": "Peer open agentic network providing Tema & Takoradi Port GPHA free-days, progressive container demurrage rent tiers, and clearance-delay cost projections.",
+      "tags": [
+        "freight",
+        "demurrage",
+        "ghana",
+        "tema-port",
+        "peer-network"
+      ],
+      "sample_queries": [
+        "What are the free days and daily demurrage rates for a 40ft container at Tema Port?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Leaf peer network; accepts read-only demurrage queries without requiring importer PII."
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "direct_byok": true
+  }
+}

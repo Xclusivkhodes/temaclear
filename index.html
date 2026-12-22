@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TemaClear — Open Agentic Ghana Port &amp; ICUMS Pre-Clearance Desk</title>
+    <meta
+      name="description"
+      content="Open Agentic Website for Ghanaian SME importers and Tema/Takoradi Port clearing agents: multi-agent HS classification, cascading ICUMS duty/levy math, FDA/GSA/EPA permit audits, and federated peer demurrage lookup."
+    />
+    <link rel="agent-manifest" href="./agent-manifest.json" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./script.js"><\/script>
+    <script type="module" src="./runtime/index.js"><\/script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">TC</div>
+          <div>
+            <h1>TemaClear <span class="brand-sub">Ghana ICUMS Pre-Clearance Agentic Desk</span></h1>
+            <p class="tagline">
+              Browser-native multi-agent customs desk for Tema Port, Takoradi Port &amp; KIA importers · Conforms to Open Agentic Web MVP 0.3
+            </p>
+          </div>
+        </div>
+        <nav class="spec-links" aria-label="Open Agentic Web Public Artifacts">
+          <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+          <a href="./temaclear.network.json" target="_blank" rel="noopener">temaclear.network.json</a>
+          <a href="./links.json" target="_blank" rel="noopener">links.json</a>
+          <a href="./peers/freight-quote/ghana_freight_peer.network.json" target="_blank" rel="noopener">peer-network.json</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: LIVE CUSTOMS WORKSPACE -->
+      <div class="workspace-col">
+        <section class="card presets-card" aria-labelledby="presets-heading">
+          <div class="card-head">
+            <h2 id="presets-heading">Real Tema &amp; KIA Import Scenarios</h2>
+            <span class="pill">Click to load or ask the agent network</span>
+          </div>
+          <div id="preset-bar" class="preset-bar"></div>
+        </section>
+
+        <section class="card" aria-labelledby="shipment-heading">
+          <div class="card-head">
+            <h2 id="shipment-heading">1. Shipment Profile</h2>
+            <span class="pill pill-privacy">Private TIN stays browser-local (§5)</span>
+          </div>
+          <form id="shipment-form" class="form-grid">
+            <label class="span-2">
+              <span>Goods Description</span>
+              <input id="field-goods" type="text" maxlength="160" required />
+            </label>
+            <label class="span-2">
+              <span>ECOWAS CET HS Heading</span>
+              <select id="field-hs"></select>
+            </label>
+            <label>
+              <span>Port of Entry</span>
+              <select id="field-port">
+                <option value="TEMA">Tema Port (MPS / GPHA)</option>
+                <option value="TAKORADI">Takoradi Port (GPHA)</option>
+                <option value="KIA">Kotoka Int. Airport (KIA)</option>
+              </select>
+            </label>
+            <label>
+              <span>Container / Cargo Mode</span>
+              <select id="field-container">
+                <option value="40ft">40ft Container</option>
+                <option value="20ft">20ft Container</option>
+                <option value="LCL">LCL Consolidated</option>
+                <option value="AIR">Air Cargo</option>
+              </select>
+            </label>
+            <label>
+              <span>FOB Value (USD)</span>
+              <input id="field-fob" type="number" min="1" step="1" required />
+            </label>
+            <label>
+              <span>Freight (USD)</span>
+              <input id="field-freight" type="number" min="0" step="1" />
+            </label>
+            <label>
+              <span>Insurance (USD)</span>
+              <input id="field-insurance" type="number" min="0" step="1" />
+            </label>
+            <label>
+              <span>BoG Rate (GHS / USD)</span>
+              <input id="field-rate" type="number" min="1" step="0.05" />
+            </label>
+            <label>
+              <span>Vehicle Year (if car)</span>
+              <input id="field-vehicle-year" type="number" min="1990" max="2026" placeholder="e.g. 2013" />
+            </label>
+            <label>
+              <span>Importer TIN (Private Context)</span>
+              <input id="field-tin" type="text" placeholder="P00XXXXXXXX · never leaves browser" />
+            </label>
+            <div class="span-2 form-actions">
+              <button type="submit" class="btn btn-primary">Recalculate ICUMS Ledger</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="ledger-heading">
+          <div class="card-head">
+            <h2 id="ledger-heading">2. Cascading Ghana ICUMS Duty &amp; Levy Ledger</h2>
+            <span class="pill">VAT cascades on CIF + Duty + NHIL + GETF + COVID</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <span class="kpi-label">Customs CIF Value</span>
+              <strong id="kpi-cif" class="mono">—</strong>
+            </div>
+            <div class="kpi-box kpi-highlight">
+              <span class="kpi-label">Total ICUMS Payable</span>
+              <strong id="kpi-payable" class="mono">—</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Effective Tax Rate</span>
+              <strong id="kpi-effective" class="mono">—</strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Est. Landed Cost</span>
+              <strong id="kpi-landed" class="mono">—</strong>
+            </div>
+          </div>
+          <p id="ledger-tariff-note" class="tariff-note"></p>
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Statutory Levy</th>
+                  <th>Rate</th>
+                  <th>Tax Base</th>
+                  <th class="right">Amount (GHS)</th>
+                  <th class="right">Amount (USD)</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="permit-heading">
+          <div class="card-head">
+            <h2 id="permit-heading">3. Pre-Arrival Regulatory Permit &amp; Detention Audit</h2>
+            <span id="permit-risk-badge" class="risk-badge">STANDARD</span>
+          </div>
+          <p id="permit-summary" class="muted"></p>
+          <div id="permit-list" class="permit-list"></div>
+        </section>
+
+        <section class="card" aria-labelledby="peer-heading">
+          <div class="card-head">
+            <h2 id="peer-heading">4. Federated Peer: GPHA Port Demurrage &amp; Free Days (§3.2)</h2>
+            <span class="pill">Peer: ghana_freight_peer</span>
+          </div>
+          <div id="peer-demurrage-box"></div>
+        </section>
+
+        <section id="dossier-section" class="card dossier-card" aria-labelledby="dossier-heading" hidden>
+          <div class="card-head">
+            <h2 id="dossier-heading">5. Locked ICUMS Pre-Clearance Dossier</h2>
+            <button id="download-dossier-btn" type="button" class="btn btn-gold">Download JSON Dossier</button>
+          </div>
+          <div id="dossier-body"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT: OPEN AGENTIC WEB RUNTIME DESK -->
+      <aside class="agent-col" aria-labelledby="assistant-heading">
+        <section class="card agent-card">
+          <div class="card-head">
+            <h2 id="assistant-heading">TemaClear Agent Network</h2>
+            <span id="runtime-mode-badge" class="mode-badge">Zero-Key Browser Mode</span>
+          </div>
+
+          <p id="assistant-status" class="status-line" role="status">
+            Loading agent-manifest.json and temaclear.network.json…
+          </p>
+
+          <div id="agent-topology" class="topology-strip" aria-label="Agent Network Topology"></div>
+          <div id="agent-live-step" class="live-step">Idle · Ready for shipment inquiry</div>
+
+          <details class="byok-panel">
+            <summary>⚙ AI model settings (Optional BYOK — Otari / OpenAI / OpenRouter / Ollama)</summary>
+            <div class="byok-body">
+              <p class="muted small">
+                Works out of the box with zero API keys via <code>oaw-zero-key-bridge</code>. Paste your own key below to run the exact same <code>temaclear.network.json</code> on a live LLM router (key goes ONLY to your chosen router).
+              </p>
+              <label>
+                <span>Provider</span>
+                <select id="ns-provider">
+                  <option value="otari">Mozilla Otari (Default)</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="groq">Groq</option>
+                  <option value="ollama">Local Ollama</option>
+                </select>
+              </label>
+              <label>
+                <span>API Key (stays in browser memory)</span>
+                <input
+                  id="ns-key"
+                  type="password"
+                  data-agent-check="key"
+                  placeholder="otk_... or sk-..."
+                  autocomplete="off"
+                />
+              </label>
+              <label>
+                <span>Router Base URL</span>
+                <input id="ns-base-url" type="url" value="https://api.otari.ai/api/v1" />
+              </label>
+              <label>
+                <span>Model</span>
+                <input id="ns-model" type="text" value="alibaba/qwen3.8-flash" />
+              </label>
+              <div class="byok-actions">
+                <button id="ns-apply" type="button" class="btn btn-primary" data-agent-check="key-save">
+                  Save &amp; Start BYOK
+                </button>
+                <button id="ns-clear-key" type="button" class="btn btn-ghost">Use Zero-Key Mode</button>
+              </div>
+              <p id="ns-settings-status" class="muted small"></p>
+            </div>
+          </details>
+
+          <div class="quick-prompts" aria-label="Quick Agent Prompts">
+            <button
+              type="button"
+              class="chip-btn"
+              data-quick-prompt="Audit a 2013 used Toyota Corolla ($6,500 FOB) shipping to Tema Port — check over-aged vehicle penalty and EPA permits."
+            >
+              2013 Corolla Penalty Audit
+            </button>
+            <button
+              type="button"
+              class="chip-btn"
+              data-quick-prompt="Check FDA and GSA permits and ICUMS duties for $9,200 of cosmetics arriving LCL at Tema Port."
+            >
+              Cosmetics FDA Hold Check
+            </button>
+            <button
+              type="button"
+              class="chip-btn"
+              data-quick-prompt="Ask the peer freight desk for Tema Port demurrage free days and daily rent for a 40ft container."
+            >
+              Query Peer Demurrage (§3.2)
+            </button>
+            <button
+              type="button"
+              class="chip-btn chip-gold"
+              data-quick-prompt="Lock my current ICUMS Pre-Clearance Dossier for clearing agent handoff."
+            >
+              Lock ICUMS Dossier (Confirm)
+            </button>
+          </div>
+
+          <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
+
+          <div class="chat-compose">
+            <textarea
+              id="ns-input"
+              data-agent-check="input"
+              rows="2"
+              placeholder="Ask TemaClear: e.g. 'Calculate duties for $14,000 of solar panels shipping 40ft to Tema Port'..."
+            ></textarea>
+            <button id="ns-send" type="button" class="btn btn-primary" data-agent-check="send">
+              Send
+            </button>
+          </div>
+
+          <details class="trace-panel" open>
+            <summary>Live Grounded Tool Trace (<span id="trace-count">0</span> calls)</summary>
+            <ul id="trace-list" class="trace-list"></ul>
+          </details>
+        </section>
+      </aside>
+    </main>
+
+    <!-- CONFIRMATION MODAL (IRREVERSIBLE ACTIONS §3.1 & PEER CONSENT §3.2) -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+      <div class="modal-card">
+        <h3 id="confirm-title">Confirm Action</h3>
+        <p id="confirm-message"></p>
+        <pre id="confirm-meta" class="modal-meta"></pre>
+        <div class="modal-actions">
+          <button id="confirm-cancel" type="button" class="btn btn-ghost">Cancel</button>
+          <button id="confirm-approve" type="button" class="btn btn-gold">Confirm &amp; Proceed</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      TemaClear · Built in Ghana for the Open Agentic Web Challenge (Cognizant / MIT NANDA / Mozilla Otari) · MIT Open Source · Advisory estimate only — verify final BOE in GRA ICUMS.
+    </footer>
+  </body>
+</html>

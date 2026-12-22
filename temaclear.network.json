@@ -1,0 +1,185 @@
+{
+  "metadata": {
+    "description": "TemaClear Ghana ICUMS Pre-Clearance Agent Network: coordinates HS tariff classification, cascading Ghana statutory duty/levy calculation, mandatory FDA/GSA/EPA permit auditing, peer port demurrage lookup, and confirmed ICUMS dossier locking.",
+    "sample_queries": [
+      "Classify and calculate ICUMS duties for a 40ft container of solar panels worth $18,000 FOB from Shenzhen to Tema Port.",
+      "Audit a 2013 used Toyota Corolla ($6,500 FOB) shipping to Tema Port — check over-aged vehicle penalty and EPA permits.",
+      "Check FDA and GSA permits for $9,200 of cosmetics and skincare arriving LCL at Tema Port.",
+      "Ask the peer freight desk for Tema Port container demurrage free days and daily rent for a 40ft container.",
+      "Lock my current ICUMS Pre-Clearance Dossier for clearing agent handoff."
+    ]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 12,
+  "link_labels": {
+    "https://xclusivkhodes.github.io/temaclear/peers/freight-quote/ghana_freight_peer": "Ghana Port Freight & Demurrage Peer Desk"
+  },
+  "tools": [
+    {
+      "name": "clearance_coordinator",
+      "function": {
+        "description": "Front-line Ghana customs pre-clearance coordinator for Tema & Takoradi Port importers. Routes shipments to HS classification, ICUMS duty calculation, permit auditing, peer demurrage lookup, and confirmed dossier locking.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "inquiry": {
+              "type": "string",
+              "description": "The importer's shipment question or clearance task."
+            }
+          },
+          "required": [
+            "inquiry"
+          ]
+        }
+      },
+      "instructions": "You are the TemaClear Pre-Clearance Coordinator for Ghanaian SME importers using Tema Port, Takoradi Port, or Kotoka International Airport (KIA). Always ground every tariff rate, GHS/USD levy amount, and permit requirement in your site action tool results (website_get_clearance_state, website_lookup_hs_tariff, website_calculate_icums_duties, website_check_regulatory_permits). Delegate HS classification to hs_tariff_classifier, cascading duty math to icums_duty_calculator, and regulatory permit checks to compliance_permit_auditor. For container free-days and GPHA demurrage rent schedules, you may call the peer network Ghana Port Freight & Demurrage Peer Desk (which requires explicit visitor consent; never pass importer TIN or invoice values to any peer). Before calling website_lock_icums_dossier, summarize the shipment and let the runtime prompt the visitor to confirm the irreversible lock. Never invent HS codes, duty rates, or permit rules.",
+      "allow": {
+        "to_downstream": {
+          "sly_data": [
+            "port_code",
+            "container_size"
+          ]
+        },
+        "from_downstream": {
+          "sly_data": [
+            "demurrage_schedule"
+          ]
+        }
+      },
+      "tools": [
+        "hs_tariff_classifier",
+        "icums_duty_calculator",
+        "compliance_permit_auditor",
+        "website_get_clearance_state",
+        "website_save_shipment_profile",
+        "website_lock_icums_dossier",
+        "https://xclusivkhodes.github.io/temaclear/peers/freight-quote/ghana_freight_peer"
+      ]
+    },
+    {
+      "name": "hs_tariff_classifier",
+      "function": {
+        "description": "Classifies imported goods into Ghana ECOWAS Common External Tariff (CET) HS codes, returning the statutory import duty band, VAT exemption status, and classification notes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "goods_description": {
+              "type": "string",
+              "description": "Plain-language description of the imported goods (e.g., 'solar panels', 'used Toyota Corolla', 'cosmetics')."
+            }
+          },
+          "required": [
+            "goods_description"
+          ]
+        }
+      },
+      "instructions": "Classify the importer's goods strictly using website_lookup_hs_tariff and website_get_clearance_state. Report the exact HS code, ECOWAS CET duty rate, VAT treatment, and any Ghanaian statutory exemption or warning returned by the tool. Never guess an HS code that is not returned.",
+      "tools": [
+        "website_lookup_hs_tariff",
+        "website_get_clearance_state"
+      ]
+    },
+    {
+      "name": "icums_duty_calculator",
+      "function": {
+        "description": "Calculates the full cascading Ghana ICUMS customs duty and statutory levy stack (CIF, Import Duty, NHIL 2.5%, GETFund 2.5%, COVID-19 Levy 1%, cascading VAT 15%, ECOWAS, AU, EXIM, Inspection, and over-aged vehicle penalty) and updates the live ledger on the page.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "hs_code": {
+              "type": "string",
+              "description": "ECOWAS CET HS code."
+            },
+            "fob_usd": {
+              "type": "number",
+              "description": "FOB value of goods in USD."
+            },
+            "freight_usd": {
+              "type": "number",
+              "description": "Freight cost in USD."
+            },
+            "insurance_usd": {
+              "type": "number",
+              "description": "Insurance cost in USD."
+            },
+            "exchange_rate_ghs": {
+              "type": "number",
+              "description": "Bank of Ghana customs exchange rate (GHS per USD)."
+            },
+            "vehicle_year": {
+              "type": "number",
+              "description": "Manufacture year if importing a used vehicle."
+            }
+          },
+          "required": [
+            "hs_code",
+            "fob_usd"
+          ]
+        }
+      },
+      "instructions": "Run website_calculate_icums_duties with the shipment's HS code, FOB, freight, insurance, exchange rate, and optional vehicle_year. Report the exact line-by-line GHS and USD figures returned by the tool, highlighting the cascading VAT base and any over-aged vehicle penalty.",
+      "tools": [
+        "website_calculate_icums_duties",
+        "website_get_clearance_state"
+      ]
+    },
+    {
+      "name": "compliance_permit_auditor",
+      "function": {
+        "description": "Audits mandatory Ghanaian pre-arrival regulatory permits (Ghana FDA, GSA EasyPASS CoC, EPA, Energy Commission, PPRSD) to prevent Tema/Takoradi Port detention and demurrage.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "hs_code": {
+              "type": "string",
+              "description": "ECOWAS CET HS code."
+            },
+            "port_code": {
+              "type": "string",
+              "description": "Port of entry: TEMA, TAKORADI, or KIA."
+            },
+            "vehicle_year": {
+              "type": "number",
+              "description": "Optional manufacture year for used vehicles."
+            }
+          },
+          "required": [
+            "hs_code"
+          ]
+        }
+      },
+      "instructions": "Call website_check_regulatory_permits to audit mandatory Ghanaian agency clearances for the HS code and port of entry. Highlight any high-risk detention traps, lead times required before vessel arrival, and estimated agency fees. If the visitor asks to finalize and lock the pre-clearance pack, call website_lock_icums_dossier (the runtime will ask the visitor to confirm).",
+      "tools": [
+        "website_check_regulatory_permits",
+        "website_get_clearance_state",
+        "website_lock_icums_dossier"
+      ]
+    },
+    {
+      "name": "website_get_clearance_state",
+      "toolbox": "website_get_clearance_state"
+    },
+    {
+      "name": "website_lookup_hs_tariff",
+      "toolbox": "website_lookup_hs_tariff"
+    },
+    {
+      "name": "website_calculate_icums_duties",
+      "toolbox": "website_calculate_icums_duties"
+    },
+    {
+      "name": "website_check_regulatory_permits",
+      "toolbox": "website_check_regulatory_permits"
+    },
+    {
+      "name": "website_save_shipment_profile",
+      "toolbox": "website_save_shipment_profile"
+    },
+    {
+      "name": "website_lock_icums_dossier",
+      "toolbox": "website_lock_icums_dossier"
+    }
+  ]
+}

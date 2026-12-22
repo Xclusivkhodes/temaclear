@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "temaclear_customs": {
+      "ghana_freight_peer": "https://xclusivkhodes.github.io/temaclear/peers/freight-quote/ghana_freight_peer"
+    }
+  }
+}

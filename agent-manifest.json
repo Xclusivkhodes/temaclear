@@ -1,0 +1,98 @@
+{
+  "brand": "TemaClear — Ghana Port & Customs Pre-Clearance Desk",
+  "networks": [
+    {
+      "name": "temaclear_customs",
+      "front_man": "clearance_coordinator",
+      "hocon": "./temaclear.network.json",
+      "description": "Browser-native multi-agent Ghana ICUMS customs pre-clearance desk for Tema & Takoradi Port SME importers: classifies ECOWAS CET HS codes, calculates cascading Ghana statutory levies, audits FDA/GSA/EPA permits, queries a peer port demurrage network with user consent, and locks an ICUMS pre-clearance dossier.",
+      "tags": [
+        "customs",
+        "ghana",
+        "icums",
+        "trade",
+        "logistics",
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Classify and calculate ICUMS duties for a 40ft container of solar panels worth $18,000 FOB from Shenzhen to Tema Port.",
+        "Audit a 2013 used Toyota Corolla ($6,500 FOB) shipping to Tema Port — check over-aged vehicle penalty and EPA permits.",
+        "Check FDA and GSA permits for $9,200 of cosmetics and skincare arriving LCL at Tema Port.",
+        "Ask the peer freight desk for Tema Port container demurrage free days and daily rent for a 40ft container.",
+        "Lock my current ICUMS Pre-Clearance Dossier for clearing agent handoff."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://xclusivkhodes.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "allow_origins": [
+      "https://xclusivkhodes.github.io"
+    ],
+    "deny_origins": [],
+    "note": "Calls only peer networks listed in allowed_peers after explicit visitor consent, plus grounded page-local actions. Private importer TIN and commercial invoice values stay browser-local."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "temaclear_customs",
+    "front_man": "clearance_coordinator",
+    "available": false,
+    "reason": "Static Open Agentic Web bundle executed entirely in the visitor's browser."
+  },
+  "theme": {
+    "primary": "#0b1f33",
+    "accent": "#d49b27"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "temaclear_customs",
+        "front_man": "clearance_coordinator",
+        "aliases": [
+          "temaclear_customs",
+          "clearance_coordinator",
+          "temaclear"
+        ],
+        "url": "temaclear_customs"
+      }
+    ],
+    "imports": [
+      {
+        "alias": "ghana_freight_peer",
+        "url": "https://xclusivkhodes.github.io/temaclear/peers/freight-quote/ghana_freight_peer"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "zero_key_deterministic": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_clearance_state",
+      "lookup_hs_tariff",
+      "calculate_icums_duties",
+      "check_regulatory_permits",
+      "save_shipment_profile",
+      "lock_icums_dossier"
+    ]
+  }
+}

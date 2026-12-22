@@ -1,0 +1,42 @@
+{
+  "metadata": {
+    "description": "Tema & Takoradi Port GPHA free-days and container demurrage schedule peer agent.",
+    "sample_queries": [
+      "What are the free days and daily demurrage rates for a 40ft container at Tema Port?"
+    ]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 6,
+  "tools": [
+    {
+      "name": "demurrage_advisor",
+      "function": {
+        "description": "Returns Tema Port, Takoradi Port, and KIA cargo free-days, progressive daily demurrage/storage rent in USD, and 5-day / 10-day delay cost estimates.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "port_code": {
+              "type": "string",
+              "description": "TEMA, TAKORADI, or KIA."
+            },
+            "container_size": {
+              "type": "string",
+              "description": "20ft, 40ft, LCL, or AIR."
+            },
+            "expected_delay_days": {
+              "type": "number",
+              "description": "Estimated clearance delay days beyond free period."
+            }
+          },
+          "required": [
+            "port_code",
+            "container_size"
+          ]
+        }
+      },
+      "instructions": "Provide Tema Port, Takoradi Port, or KIA GPHA free-days and progressive daily demurrage rent tiers for the requested container_size. Do not ask for importer TIN or invoice values."
+    }
+  ]
+}
